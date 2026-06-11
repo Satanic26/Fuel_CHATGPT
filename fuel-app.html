@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fuel Expense App</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f6f9;padding:20px}
+.container{max-width:700px;margin:auto;background:#fff;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+h2{text-align:center}
+label{display:block;margin-top:12px;font-weight:bold}
+input,select{width:100%;padding:10px;margin-top:4px;box-sizing:border-box}
+input[readonly]{background:#eee}
+button{margin-top:16px;width:100%;padding:12px}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>บันทึกค่าใช้จ่ายน้ำมัน</h2>
+
+<label>วันที่</label>
+<input type="date" id="date">
+
+<label>ประเภทน้ำมัน</label>
+<select id="fuel">
+<option value="31.94">Diesel B7</option>
+<option value="44.84">Gasohol 91</option>
+<option value="45.15">Gasohol 95</option>
+<option value="42.94">E20</option>
+<option value="36.54">E85</option>
+<option value="52.34">Premium Diesel</option>
+</select>
+
+<label>ราคาบาท/ลิตร</label>
+<input type="number" id="price" readonly>
+
+<label>ระยะทาง (km)</label>
+<input type="number" id="distance">
+
+<label>อัตราสิ้นเปลืองเฉลี่ย (km/L)</label>
+<input type="number" id="efficiency">
+
+<label>จำนวนลิตรที่ต้องใช้</label>
+<input type="number" id="litersNeeded" readonly>
+
+<label>จำนวนเงินที่ควรเติม</label>
+<input type="number" id="amountNeeded" readonly>
+
+<label>จำนวนเงินที่เติมจริง</label>
+<input type="number" id="actualAmount">
+
+<label>จำนวนลิตรที่เติมจริง</label>
+<input type="number" id="actualLiters" readonly>
+
+<button onclick="saveData()">บันทึกข้อมูล</button>
+<p id="msg"></p>
+</div>
+
+<script>
+const fuel=document.getElementById('fuel');
+const price=document.getElementById('price');
+
+function updatePrice(){
+ price.value=fuel.value;
+ calculate();
+}
+
+function calculate(){
+ let p=parseFloat(price.value)||0;
+ let d=parseFloat(document.getElementById('distance').value)||0;
+ let e=parseFloat(document.getElementById('efficiency').value)||0;
+ let a=parseFloat(document.getElementById('actualAmount').value)||0;
+
+ let liters=e>0?d/e:0;
+ let amount=liters*p;
+
+ document.getElementById('litersNeeded').value=liters.toFixed(2);
+ document.getElementById('amountNeeded').value=amount.toFixed(2);
+ document.getElementById('actualLiters').value=(p>0?a/p:0).toFixed(2);
+}
+
+function saveData(){
+ const data={
+   date:date.value,
+   fuel:fuel.options[fuel.selectedIndex].text,
+   price:price.value,
+   distance:distance.value,
+   efficiency:efficiency.value,
+   amountNeeded:amountNeeded.value,
+   actualAmount:actualAmount.value
+ };
+ localStorage.setItem('fuelData',JSON.stringify(data));
+ document.getElementById('msg').innerText='บันทึกข้อมูลเรียบร้อย';
+}
+
+fuel.addEventListener('change',updatePrice);
+document.querySelectorAll('input').forEach(x=>x.addEventListener('input',calculate));
+updatePrice();
+</script>
+</body>
+</html>
